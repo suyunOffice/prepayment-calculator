@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신혼희망타운 선납 계산기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#15313a;font:16px/1.55 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:44px 20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em}h2{font-size:21px}h3{font-size:16px;margin-top:18px}header p{color:#3d646c;font-weight:700;margin-bottom:6px}section{background:white;border:1px solid #d4e0e4;border-radius:18px;padding:22px;margin-top:16px}.grid,.row,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}label{display:grid;gap:5px;font-size:14px;font-weight:650}input,button{font:inherit;border-radius:8px}input:not([type=checkbox]){width:100%;min-width:0;border:1px solid #aebfc5;padding:8px;color:inherit;background:#fff}input[type=checkbox]{accent-color:#00695e}.check{display:flex;align-items:center;margin-top:14px;gap:8px}button{cursor:pointer;border:1px solid #b5d4cf;background:#e5f3ef;color:#07594e;padding:6px 11px;font-size:14px;font-weight:700}button:hover{background:#d3ebe4}button.remove{background:white;color:#8b3636;border-color:#ddd}.row{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}.row.once{grid-template-columns:repeat(2,minmax(0,1fr)) auto}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.cash-limit{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.cash-limit small{white-space:pre-line}.fund-entry{margin-top:14px;border-top:1px solid #d4e0e4;padding-top:10px}.fund-entry h3{margin-top:0}.fund-entry .remove{margin-top:8px}.hint,small{color:#48626a;font-size:14px}.hint{margin-top:8px}.metrics div{background:#e9f5f1;border-radius:10px;padding:12px}.metrics strong{display:block;font-size:clamp(17px,3vw,25px);color:#07594e}.scroll{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:8px;border-bottom:1px solid #e0e9eb}th:first-child,td:first-child{text-align:left}details{margin-top:16px}summary{cursor:pointer;font-weight:700}footer{margin-top:18px;color:#48626a;font-size:14px}a{color:#07594e}.price-error{color:#b42318}.warn{color:#9a4124;margin-top:8px}@media(max-width:630px){main{padding:24px 12px}section{padding:15px}.grid,.metrics,.row,.row.once{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main>
+<header><p>성남복정2 A1블록 · 본청약 신규 당첨자</p><h1>신혼희망타운 선납 계산기</h1></header>
+<section>
+<h2>분양대금과 할인 기준</h2>
+<div class="grid">
+<label>총분양금액 (원)<input id="price" type="number" min="1" step="1" placeholder="예: 798310000"></label>
+<label>연 선납할인율 (%)<input id="rate" type="number" min="0" max="100" step="0.01" value="5"></label>
+<label>입주지정기간 개시일 (예정)<input id="move" type="date" value="2030-05-01"></label>
+<label>1차 중도금 약정일<input id="due1" type="date" value="2028-03-15"></label>
+<label>2차 중도금 약정일<input id="due2" type="date" value="2029-07-18"></label>
+<label>예정 모기지 금액 (원)<input id="loan" type="number" min="0" step="1" placeholder="빈칸이면 분양가의 30%"></label>
+</div>
+<p class="hint">계약금 10%, 중도금 1차·2차 각 10%, 잔금 70% 기준입니다. 입주일은 공고의 2030년 5월을 바탕으로 5월 1일을 임시 입력했습니다. 계약금과 중도금은 공고 금액표처럼 천 원 미만을 절사하고 남은 금액은 잔금에 반영합니다. 확장비와 옵션비는 별도입니다.</p>
+<label class="check"><input id="assume" type="checkbox"> 모기지 조기 실행 및 잔금 선납할인이 가능하다고 가정</label>
+<div id="loanDate" hidden><label>모기지 실행 예정일<input id="loanDay" type="date"></label><label class="check"><input id="syncBalanceStart" type="checkbox"> 잔금 월납 시작일과 동일</label></div>
+<p class="hint">체크를 끄면 모기지 금액은 입주 시 납부할 잔금에 남겨 둡니다. 공고상 선납할인에서 제외되는 주택도시기금 융자금 5,500만 원은 이 단지에서 수분양자가 받을 수 없다고 명시되어 있습니다.</p>
+</section>
+<section>
+<h2>우리 자금</h2>
+<div class="grid">
+<label>보유 현금 기준일<input id="cashDate" type="date" value="2026-11-30"></label>
+<label>현재 보유 현금 (원)<input id="cash" type="number" min="0" step="1" placeholder="0원이라면 0 입력"></label>
+<label>남겨 둘 현금 (원)<input id="reserve" type="number" min="0" step="1" value="0"></label>
+<label>아직 낼 계약금 (원)<input id="contractCash" type="number" min="0" step="1" value="0"></label>
+<label>계약금 납부 예정일<input id="contractDate" type="date" value="2026-12-07"></label>
+</div>
+<p class="hint">매월 선납금은 별도 재원으로 납부하는 것으로 계산합니다. 월납은 회차 원금과 할인에 반영되며, 아래 보유 현금에서 차감하지 않습니다. 보유 현금에서 별도로 관리 중인 예금·적금 원금은 빼고 입력하세요. 잔금 모기지는 위의 모기지 입력값으로 반영됩니다. 아래에는 선납에 쓸 수 있는 별도 대출을 추가하세요.</p>
+<div id="funds"></div>
+<div class="actions" id="fundButtons"><button type="button" data-kind="loan">+ 대출</button><button type="button" data-kind="deposit">+ 예금</button><button type="button" data-kind="saving">+ 적금</button><button type="button" data-kind="monthly">+ 매월 여유자금</button></div>
+<p class="hint">예·적금은 입력한 원금에 만기까지 단리로 이자를 붙이고 입력한 세율로 차감합니다. 적금은 매월 같은 금액이 납입된다고 가정합니다. 별도 대출 이자는 월 환산 참고값이며, 상환액과 적금 불입액은 자금표에 자동 차감하지 않습니다. 매월 여유자금에는 이런 지출을 뺀 금액을 입력하세요.</p>
+<div id="cashResult"></div>
+</section>
+<section><h2>회차별 선납 계획</h2><p class="hint">일시 납부액에는 실제 송금할 금액을, 매월 납부액에는 할인 전 원금을 입력하세요. 일시납 초과 송금액은 다음 회차 원금에 이월하는 것으로 가정하며, 이월분에 추가 할인은 적용하지 않습니다. 월납 종료일은 기본적으로 약정일이며, 월납과 일시납으로 원금을 모두 채우면 그 날짜로 앞당겨집니다. 다음 회차의 기본 시작일은 앞 회차 종료일의 다음 달 1일입니다.</p></section>
+<div id="plans"></div>
+<section aria-labelledby="summaryTitle">
+<h2 id="summaryTitle">예상 결과</h2>
+<div id="result" aria-live="polite"></div>
+</section>
+<footer>성남복정2 A1블록 입주자모집공고 5·11쪽 기준. 할인액은 납부 건별로 평년 365일·윤년 366일을 적용해 원 단위 반올림합니다. 실제 납부금액과 할인율은 LH 고지 및 공급계약서를 기준으로 확인해 주세요. <a href="https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?aisTpCd=39&amp;ccrCnntSysDsCd=02&amp;panId=0000061125&amp;uppAisTpCd=39">LH 공고 및 정정 안내</a></footer>
+</main>
+<script>
+const day = 86400000;
+const stages = ['1차 중도금', '2차 중도금', '잔금'];
+const get = id => document.getElementById(id);
+const won = n => n.toLocaleString('ko-KR') + '원';
+const utc = iso => Date.parse(iso + 'T00:00:00Z');
+const iso = time => new Date(time).toISOString().slice(0,10);
+const yearStart = y => utc(String(y).padStart(4,'0') + '-01-01');
+const yearOf = time => new Date(time).getUTCFullYear();
+
+function annualFraction(from, until) {
+  let total = 0;
+  while (from < until) {
+    const year = yearOf(from);
+    const next = yearStart(year + 1);
+    const end = Math.min(next, until);
+    total += (end - from) / (next - yearStart(year));
+    from = end;
+  }
+  return total;
+}
+
+function monthlyDates(start, end, cutoff) {
+  const dates = [];
+  const anchor = new Date(start);
+  for (let offset = 0; offset < 1200; offset++) {
+    const month = anchor.getUTCMonth() + offset;
+    const year = anchor.getUTCFullYear();
+    const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    const next = Date.UTC(year, month, Math.min(anchor.getUTCDate(), last));
+    if (!(next <= end && next <= cutoff)) break;
+    dates.push(next);
+  }
+  return dates;
+}
+
+function firstOfNextMonth(date) {
+  const current = new Date(date);
+  return Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + 1, 1);
+}
+
+function fundInflows(kind, amount, start, end, rate, tax) {
+  if (kind === 'loan') return [{date:start, inflow:amount, label:'별도 대출 실행'}];
+  if (kind === 'monthly') return monthlyDates(start,end,end)
+    .map(date=>({date,inflow:amount,label:'매월 여유자금'}));
+  const contributions = kind === 'deposit' ? [start] : monthlyDates(start,end-day,end);
+  const interest = contributions.reduce((sum,date)=>sum+amount*rate*(end-date)/day/365,0);
+  return [{date:end,inflow:contributions.length*amount+Math.round(interest*(1-tax)),
+    label:kind==='deposit'?'예금 만기':'적금 만기'}];
+}
+
+function discountFor(principal, factor) {
+  return Math.min(principal, Math.round(principal * factor));
+}
+
+function principalForTransfer(cash, remaining, factor) {
+  let low = 0;
+  let high = remaining;
+  while (low < high) {
+    const mid = low + Math.ceil((high-low)/2);
+    if (mid-discountFor(mid,factor)<=cash) low=mid;
+    else high=mid-1;
+  }
+  return low;
+}
+
+function settled(events, principal, cutoff, rate) {
+  let remaining = principal;
+  let end = cutoff;
+  const rows = events.sort((a,b) => a.date-b.date || Number(a.kind==='일시납')-Number(b.kind==='일시납')).map(event => {
+    const factor = event.kind==='이월' ? 0 : rate*annualFraction(event.date,cutoff);
+    const transfer = event.kind==='일시납';
+    const applied = transfer && event.amount>0
+      ? principalForTransfer(event.amount,remaining,factor)
+      : Math.min(remaining,event.amount);
+    const discount = discountFor(applied,factor);
+    const carry = transfer || event.kind==='이월' ? event.amount-(applied-discount) : 0;
+    const before = remaining;
+    remaining -= applied;
+    if (applied > 0 && remaining === 0) end = event.date;
+    return {...event, applied, discount, before, carry};
+  });
+  return {rows, remaining, end, discount: rows.reduce((sum,row) => sum + row.discount,0)};
+}
+
+const amountField = caption => '<label>'+caption+'<input type="number" min="0" step="1" data-field="amount" placeholder="원"></label>';
+const dateField = (caption, field) => '<label>'+caption+'<input type="date" data-field="'+field+'"></label>';
+const fundNames = {loan:'별도 대출',deposit:'예금',saving:'적금',monthly:'매월 여유자금'};
+function fundRate(label, field, value) {
+  return '<label>'+label+'<input data-field="'+field+'" type="number" min="0" max="100" step="0.01" value="'+value+'"></label>';
+}
+function addFund(kind) {
+  const box = document.createElement('div');
+  box.className = 'fund-entry';
+  box.dataset.kind = kind;
+  const maturity = kind === 'deposit' || kind === 'saving';
+  box.innerHTML = '<h3>'+fundNames[kind]+'</h3><div class="grid">'
+    +dateField({loan:'실행 예정일',deposit:'예금 가입일',saving:'적금 첫 납입일',monthly:'입금 시작일'}[kind],'start')
+    +(kind==='loan'?'':dateField(maturity?'만기일':'입금 종료일','end'))
+    +amountField({loan:'대출 금액 (원)',deposit:'예금 원금 (원)',saving:'매월 적금 납입액 (원)',monthly:'매월 입금액 (원)'}[kind])
+    +(kind==='monthly'?'':fundRate('연이율 (%)','rate',0))
+    +(maturity?fundRate('이자 세율 (%)','tax',15.4):'')
+    +'</div><button type="button" class="remove">삭제</button> <small></small>';
+  box.querySelector('button').onclick = () => { box.remove(); render(); };
+  get('funds').append(box);
+  render();
+}
+get('fundButtons').addEventListener('click',event=>{
+  if (event.target.dataset.kind) addFund(event.target.dataset.kind);
+});
+
+function addRow(panel, kind) {
+  const box = document.createElement('div');
+  box.className = 'row ' + kind;
+  box.innerHTML = kind === 'once'
+    ? dateField('일시 선납일','start') + amountField('일시 납부액 (원)')
+    : dateField('월납 시작일','start') + '<label>월납 종료일 (자동)<input type="date" data-field="end" readonly></label>' + amountField('매월 납부액 (원)')
+      + dateField('월납 종료일 제한 (선택)','limit');
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'remove';
+  remove.textContent = '삭제';
+  remove.onclick = () => {box.remove(); render();};
+  box.append(remove);
+  if (kind === 'monthly') {
+    const start = box.querySelector('[data-field=start]');
+    start.addEventListener('input', () => { start.dataset.manual = start.value ? 'yes' : ''; });
+    const count = document.createElement('small');
+    count.className = 'count';
+    box.append(count);
+  }
+  if (kind === 'once') {
+    const limit = document.createElement('div');
+    limit.className = 'cash-limit';
+    limit.innerHTML = '<small></small><button type="button" hidden>최대 일시 납부액 입력</button>';
+    box.append(limit);
+  }
+  panel.querySelector('.'+kind+'-rows').append(box);
+  render();
+}
+
+const panels = stages.map(name => {
+  const panel = document.createElement('section');
+  panel.innerHTML = '<h2>'+name+'</h2><div class="hint principal"></div><h3>매월 선납</h3><div class="monthly-rows"></div><h3>일시 선납</h3><div class="once-rows"></div><div class="actions"><button type="button">+ 월납 추가</button><button type="button">+ 일시납 추가</button></div>';
+  get('plans').append(panel);
+  const [month, once] = panel.querySelectorAll('button');
+  month.onclick = () => addRow(panel, 'monthly');
+  once.onclick = () => addRow(panel, 'once');
+  return panel;
+});
+
+function balanceMonthlyStart() {
+  return panels[2].querySelector('.monthly-rows [data-field="start"]')?.value ?? '';
+}
+function syncMortgageDate() {
+  const loanDay = get('loanDay');
+  const sync = get('syncBalanceStart').checked;
+  loanDay.readOnly = sync;
+  if (sync) loanDay.value = balanceMonthlyStart();
+  return utc(loanDay.value);
+}
+
+function render() {
+  const inflows = renderFundEstimates();
+  const priceInput = get('price');
+  const price = priceInput.valueAsNumber;
+  const rate = get('rate').valueAsNumber / 100;
+  const cutoffs = ['due1','due2','move'].map(id => utc(get(id).value));
+  const enabled = get('assume').checked;
+  get('loanDate').hidden = !enabled;
+  const contract = Math.floor(price / 10000) * 1000;
+  const balance = price - contract * 3;
+  const principals = [contract, contract, balance];
+  const loan = get('loan').value === '' ? Math.ceil(price * .3) : get('loan').valueAsNumber;
+  const warnings = new Set();
+  const pending = [];
+  const validCutoffs = cutoffs.every(Number.isFinite) && cutoffs[0] < cutoffs[1] && cutoffs[1] < cutoffs[2];
+  const validPrice = Number.isSafeInteger(price) && price > 0;
+  const missingPrice = priceInput.value === '' && !priceInput.validity.badInput;
+  const validLoan = Number.isSafeInteger(loan) && loan >= 0 && loan <= balance;
+  const usableAmounts = validPrice && validLoan;
+  let defaultStart = utc('2027-01-01');
+  let carried = [];
+  const reports = panels.map((panel,i) => {
+    const cutoff = cutoffs[i];
+    panel.querySelector('.principal').textContent = validPrice ? '약정 원금 ' + won(principals[i]) : '';
+    const events = [...carried];
+    const monthlyRows = [];
+    for (const row of panel.querySelectorAll('.row')) {
+      const input = name => row.querySelector('[data-field="'+name+'"]');
+      const monthly = row.classList.contains('monthly');
+      const startInput = input('start');
+      if (monthly && !startInput.dataset.manual) {
+        startInput.value = Number.isFinite(defaultStart) ? iso(defaultStart) : '';
+      }
+      const start = utc(startInput.value);
+      const amountInput = input('amount');
+      const amount = amountInput.valueAsNumber;
+      const limit = monthly && input('limit').value ? utc(input('limit').value) : cutoff;
+      if (monthly) monthlyRows.push({row,limit,hasMonthlyAmount:amountInput.value !== '',endInput:input('end')});
+      if (!amountInput.value && (monthly || !startInput.value)) continue;
+      const dates = monthly && Number.isFinite(start)
+        ? monthlyDates(start,limit,cutoff)
+        : [start].filter(date => date <= cutoff && (!monthly || date <= limit));
+      if (!dates.length || (amountInput.value && (!Number.isSafeInteger(amount) || amount < 0))) {
+        warnings.add(stages[i]+'의 날짜와 납부액을 확인해 주세요. 약정일까지의 일정과 원 단위 금액을 입력해 주세요.');
+        continue;
+      }
+      events.push(...dates.map(date => ({date,amount:amountInput.value?amount:0,kind:monthly?'월납':'일시납',row})));
+    }
+    const principal = usableAmounts ? principals[i]-(i===2?loan:0) : 0;
+    const report = settled(events,principal,cutoff,rate>=0 && rate<=1?rate:0);
+    carried = report.rows.filter(row=>row.carry>0).map(row=>({
+      date:row.date,amount:row.carry,kind:'이월'
+    }));
+    for (const {row,limit,hasMonthlyAmount,endInput} of monthlyRows) {
+      const end = Math.min(report.end,limit);
+      endInput.value = Number.isFinite(end) ? iso(end) : '';
+      const count = report.rows.filter(entry => entry.row === row && entry.applied > 0).length;
+      const countLabel = row.querySelector('.count');
+      countLabel.classList.toggle('price-error',hasMonthlyAmount && missingPrice);
+      countLabel.textContent = !hasMonthlyAmount ? ''
+        : usableAmounts ? count+'회 반영'
+        : missingPrice ? '총분양금액 미입력'
+        : !validPrice ? '총분양금액을 확인해 주세요.'
+        : '약정일과 모기지 금액을 확인해 주세요.';
+    }
+    report.rows = report.rows.filter(row => row.kind !== '월납' || row.applied > 0);
+    defaultStart = firstOfNextMonth(report.end);
+    return report;
+  });
+
+  const loanDay = syncMortgageDate();
+  const result = get('result');
+  const limits = panels.flatMap(panel=>[...panel.querySelectorAll('.cash-limit')]);
+  limits.forEach(limit=>{
+    limit.querySelector('small').textContent='';
+    limit.querySelector('button').hidden=true;
+    limit.closest('.once').querySelector('[data-field=amount]').removeAttribute('max');
+  });
+  get('cashResult').textContent = '';
+  if (!validPrice) pending.push('총분양금액을 원 단위로 입력해 주세요.');
+  if (!Number.isFinite(rate) || rate < 0 || rate > 1) pending.push('할인율을 0~100% 사이로 입력해 주세요.');
+  if (!validCutoffs) pending.push('기준일을 1차, 2차, 입주일 순서로 입력해 주세요.');
+  if (validPrice && !validLoan) pending.push('모기지 금액을 0원 이상, 잔금 원금 이하로 입력해 주세요.');
+  if (pending.length) {
+    result.innerHTML = '<p class="hint">'+pending.join(' ')+'</p>';
+    return;
+  }
+  if (loan < Math.ceil(price*.3) || loan > Math.min(Math.floor(price*.7),400000000)) {
+    warnings.add('입력한 모기지 금액이 공고상 범위(분양가의 30% 이상, 최대 70% 및 4억 원 한도) 밖입니다.');
+  }
+  const eligible = enabled && Number.isFinite(loanDay) && loanDay < cutoffs[2];
+  if (enabled && !eligible) warnings.add('모기지 할인 계산에는 입주지정기간 개시일 이전 실행 예정일이 필요합니다.');
+  let mortgageDiscount = 0;
+  if (eligible && loan > 0) {
+    const mortgage = settled([{date:loanDay,amount:loan,kind:'모기지'}],loan,cutoffs[2],rate);
+    reports[2].rows.push(...mortgage.rows);
+    reports[2].discount += mortgage.discount;
+    mortgageDiscount = mortgage.discount;
+  }
+  renderCash(reports, cutoffs, inflows, rate);
+  const total = reports.reduce((sum,report) => sum + report.discount,0);
+  if (carried.length) {
+    warnings.add('잔금까지 배정한 뒤 남은 초과 송금액 '+won(carried.reduce((sum,row)=>sum+row.amount,0))
+      +'은 미배정 금액입니다. 보유 현금에는 더하지 않습니다.');
+  }
+  const tableRows = reports.map((report,i) => {
+    const rows = report.rows;
+    const applied = rows.reduce((sum,row) => sum + row.applied,0);
+    return '<tr><td>'+stages[i]+'</td><td>'+won(applied)+'</td><td>'+won(report.discount)+'</td><td>'+won(applied-report.discount)+'</td><td>'+won(report.remaining+(i===2&&!eligible?loan:0))+'</td></tr>';
+  }).join('');
+  const details = reports.flatMap((report,i) => report.rows.filter(row=>row.amount>0).sort((a,b)=>a.date-b.date).map(row =>
+    '<tr><td>'+stages[i]+' · '+row.kind+'</td><td>'+iso(row.date)+'</td><td>'+won(row.amount)+'</td><td>'+won(row.applied)+'</td><td>'+((cutoffs[i]-row.date)/day)+'</td><td>'+won(row.discount)+'</td></tr>'
+  )).join('');
+  result.innerHTML = '<div class="metrics"><div>총 예상 할인<strong>'+won(total)+'</strong></div><div>모기지 가정 추가 할인<strong>'+won(mortgageDiscount)+'</strong></div><div>할인 반영 분양대금<strong>'+won(price-total)+'</strong></div></div>'
+    +'<p class="hint">계약금 '+won(contract)+' · 예정 모기지 '+won(loan)+' · 잔금 중 남은 자기자금 '+won(reports[2].remaining)+'</p>'
+    +[...warnings].map(warning=>'<p class="warn">'+warning+'</p>').join('')
+    +'<div class="scroll"><table><thead><tr><th>회차</th><th>납부 반영 원금</th><th>할인액</th><th>회차 반영액 (할인 후)</th><th>미납 원금</th></tr></thead><tbody>'+tableRows+'</tbody></table></div>'
+    +'<p class="hint">회차 반영액에는 앞 회차에서 넘어온 이월액도 포함됩니다.</p>'
+    +'<details><summary>날짜별 계산 내역</summary>'+(details?'<div class="scroll"><table><thead><tr><th>구분</th><th>선납일</th><th>입력액</th><th>반영 원금</th><th>선납 일수</th><th>할인액</th></tr></thead><tbody>'+details+'</tbody></table></div>':'<p class="hint">등록된 선납 일정이 없습니다.</p>')+'</details>';
+}
+const validAmount = value => Number.isSafeInteger(value) && value >= 0;
+
+function renderFundEstimates() {
+  const inflows = [];
+  for (const box of get('funds').querySelectorAll('.fund-entry')) {
+    const kind = box.dataset.kind;
+    const input = name => box.querySelector('[data-field="'+name+'"]');
+    const from = utc(input('start').value);
+    const end = utc(input('end')?.value);
+    const amount = input('amount').valueAsNumber;
+    const interest = (input('rate')?.valueAsNumber ?? 0)/100;
+    const tax = (input('tax')?.valueAsNumber ?? 0)/100;
+    const status = box.querySelector('small');
+    if (!Number.isFinite(from) || !validAmount(amount) || amount===0 ||
+        (kind!=='loan' && !(kind==='monthly'?from<=end:from<end)) ||
+        !(interest>=0 && interest<=1 && tax>=0 && tax<=1)) {
+      status.textContent = '날짜, 금액, 이율을 입력해 주세요.';
+      continue;
+    }
+    const entries = fundInflows(kind,amount,from,end,interest,tax);
+    inflows.push(...entries);
+    status.textContent = kind==='loan'
+      ? '월 이자 단순 환산 '+won(Math.round(amount*interest/12))
+      : (kind==='deposit'||kind==='saving'?'예상 만기 수령액 ':'예상 입금 합계 ')+won(entries.reduce((sum,entry)=>sum+entry.inflow,0));
+  }
+  return inflows;
+}
+
+function renderCash(reports, cutoffs, inflows, rate) {
+  const output = get('cashResult');
+  const start = utc(get('cashDate').value);
+  const opening = get('cash').valueAsNumber;
+  const reserve = get('reserve').valueAsNumber;
+  const contractAmount = get('contractCash').valueAsNumber;
+  const contractDate = utc(get('contractDate').value);
+  const warnings = [];
+
+
+  if (!Number.isFinite(start) || !validAmount(opening) || !validAmount(reserve) ||
+      !validAmount(contractAmount) || (contractAmount>0 && !(contractDate>=start))) {
+    output.innerHTML = '<p class="hint">보유 현금과 기준일을 입력하면 일시납 한도가 표시됩니다. 미납 계약금을 입력한 경우 납부일도 확인해 주세요.</p>';
+    return;
+  }
+
+  const outflows = reports.flatMap((report,index)=>{
+    const rows = report.rows.filter(row=>row.kind==='일시납' && row.amount>0).map(row=>({
+      date:row.date,outflow:row.amount,row,index,label:stages[index]+' '+row.kind
+    }));
+    if (report.remaining>0) rows.push({
+      date:cutoffs[index],outflow:report.remaining,index,settlement:true,label:stages[index]+' 약정일 정산'
+    });
+    return rows;
+  });
+  if (contractAmount>0) outflows.push({date:contractDate,outflow:contractAmount,label:'계약금'});
+  if (outflows.some(entry=>entry.date<start)) warnings.push('보유 현금 기준일 이전 납부 건은 기준일 잔액에 이미 반영된 것으로 봅니다.');
+
+  const timeline = [...inflows,...outflows].filter(entry=>entry.date>=start && entry.date<=cutoffs[2])
+    .sort((a,b)=>a.date-b.date || Number(Boolean(b.inflow))-Number(Boolean(a.inflow)));
+  let cash = opening;
+  const daily = new Map();
+  for (const entry of timeline) {
+    cash += (entry.inflow ?? 0) - (entry.outflow ?? 0);
+    const record = daily.get(entry.date) ?? {items:[],inflow:0,outflow:0};
+    record.items.push(entry.label);
+    record.inflow += entry.inflow ?? 0;
+    record.outflow += entry.outflow ?? 0;
+    record.cash = cash;
+    daily.set(entry.date,record);
+  }
+  const shortage = opening < reserve ? [start,{cash:opening}] : [...daily].find(([,entry])=>entry.cash<reserve);
+  if (shortage) warnings.push(iso(shortage[0])+'부터 입력한 자금 계획이 목표 현금 잔액에 미달합니다. 당일 부족액 '+won(reserve-shortage[1].cash)+'.');
+
+  reports.forEach((report,index)=>{
+    for (const row of report.rows.filter(row=>row.kind==='일시납' && row.date>=start)) {
+      const controls = row.row.querySelector('.cash-limit');
+      let receipts = 0;
+      let payments = 0;
+      for (const entry of timeline) {
+        if (entry.date>row.date) break;
+        if (entry.row===row || (entry.date===row.date && entry.index===index && entry.settlement)) continue;
+        receipts += entry.inflow ?? 0;
+        payments += entry.outflow ?? 0;
+      }
+      const available = Math.max(0,opening + receipts - payments - reserve);
+      const factor = rate * annualFraction(row.date, cutoffs[index]);
+      const payoffCash = row.before - discountFor(row.before, factor);
+      const limit = Math.min(available, payoffCash);
+      const amountInput = row.row.querySelector('[data-field=amount]');
+      amountInput.max = limit;
+      const lines = [
+        '이 건에 쓸 수 있는 현금 '+won(available)
+          +' (보유 현금 '+won(opening)+' + 입금 '+won(receipts)+' − 다른 납부 '+won(payments)+' − 남겨 둘 현금 '+won(reserve)+')',
+        '회차 완납 예상 납부액 '+won(payoffCash)+' · 최대 일시 납부액 '+won(limit)
+      ];
+      if (row.amount>0) {
+        lines.push('일시 납부액 '+won(row.amount)+' · 이 회차 반영 원금 '+won(row.applied)+' · 예상 할인 '+won(row.discount)
+          +(row.amount>available?' · 현금 부족 '+won(row.amount-available):'')
+          +(row.carry>0?' · '+(index<2?'다음 회차 이월 가정 ':'미배정 금액 ')+won(row.carry):''));
+      }
+      controls.querySelector('small').textContent = lines.join('\n');
+      const button = controls.querySelector('button');
+      button.hidden = limit===0 && row.amount===0;
+      button.onclick = () => {
+        amountInput.value = limit || '';
+        render();
+      };
+    }
+  });
+  const rows = [...daily].map(([date,entry])=>'<tr><td>'+iso(date)+'</td><td>'+entry.items.join(', ')
+    +'</td><td>'+won(entry.inflow)+'</td><td>'+won(entry.outflow)+'</td><td>'+won(entry.cash)+'</td></tr>').join('');
+  output.innerHTML = '<p class="hint">일시납 날짜를 입력하면 당일 한도를 확인하고 적용할 수 있습니다. 같은 날 들어오는 자금은 납부 전에 사용할 수 있다고 가정합니다. 이후 자금 부족 여부는 아래 일정에 표시됩니다.</p>'
+    +warnings.map(warning=>'<p class="warn">'+warning+'</p>').join('')
+    +'<details><summary>날짜별 보유 현금 흐름</summary><div class="scroll"><table><thead><tr><th>날짜</th><th>내용</th><th>입금</th><th>출금</th><th>현금 잔액</th></tr></thead><tbody>'
+    +rows+'</tbody></table></div></details>';
+}
+
+document.addEventListener('input',render);
+panels.forEach(panel => {addRow(panel,'monthly');addRow(panel,'once');});
+</script>
+</html>
