@@ -2,35 +2,99 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>신혼희망타운 선납 계산기</title>
+<title>신혼희망타운 선납 계산기 · 엑셀형</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#15313a;font:16px/1.55 system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:44px 20px}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em}h2{font-size:21px}h3{font-size:16px;margin-top:18px}header p{color:#3d646c;font-weight:700;margin-bottom:6px}section{background:white;border:1px solid #d4e0e4;border-radius:18px;padding:22px;margin-top:16px}.grid,.row,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}label{display:grid;gap:5px;font-size:14px;font-weight:650}input,button{font:inherit;border-radius:8px}input:not([type=checkbox]){width:100%;min-width:0;border:1px solid #aebfc5;padding:8px;color:inherit;background:#fff}input[type=checkbox]{accent-color:#00695e}.check{display:flex;align-items:center;margin-top:14px;gap:8px}button{cursor:pointer;border:1px solid #b5d4cf;background:#e5f3ef;color:#07594e;padding:6px 11px;font-size:14px;font-weight:700}button:hover{background:#d3ebe4}button.remove{background:white;color:#8b3636;border-color:#ddd}.row{grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end}.row.once{grid-template-columns:repeat(2,minmax(0,1fr)) auto}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.cash-limit{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.cash-limit small{white-space:pre-line}.fund-entry{margin-top:14px;border-top:1px solid #d4e0e4;padding-top:10px}.fund-entry h3{margin-top:0}.fund-entry .remove{margin-top:8px}.hint,small{color:#48626a;font-size:14px}.hint{margin-top:8px}.metrics div{background:#e9f5f1;border-radius:10px;padding:12px}.metrics strong{display:block;font-size:clamp(17px,3vw,25px);color:#07594e}.scroll{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px}th,td{padding:8px;border-bottom:1px solid #e0e9eb}th:first-child,td:first-child{text-align:left}details{margin-top:16px}summary{cursor:pointer;font-weight:700}footer{margin-top:18px;color:#48626a;font-size:14px}a{color:#07594e}.price-error{color:#b42318}.warn{color:#9a4124;margin-top:8px}@media(max-width:630px){main{padding:24px 12px}section{padding:15px}.grid,.metrics,.row,.row.once{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+:root{--navy:#364782;--header:#4a578d;--line:#cbd0e5;--tint:#f5f6fc}
+body{background:#f2f3f8;color:#1d2340;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;padding:28px 16px}
+header{background:var(--navy);color:white;text-align:center;padding:14px}
+header p{color:#e0e5ff;font-size:13px;margin-bottom:2px}
+h1{font-size:clamp(22px,4vw,32px);letter-spacing:-.025em}
+h2{font-size:16px}
+section{border:1px solid var(--line);border-radius:0;padding:0 14px 14px;margin-top:14px}
+section>h2{background:var(--header);color:white;margin:0 -14px 12px;padding:7px 14px}
+.payment-sheet{border-bottom:2px solid var(--navy)}
+.payment-sheet .scroll{margin-top:0}
+table th,table td{border:1px solid var(--line)}
+thead th{background:var(--header);color:white}
+tbody tr:nth-child(even){background:var(--tint)}
+.schedule{table-layout:fixed;white-space:normal}
+.schedule th,.schedule td{text-align:left;padding:6px 8px}
+.schedule th:nth-child(2),.schedule td:nth-child(2){text-align:right}
+.schedule th:nth-child(3),.schedule td:nth-child(3){text-align:center}
+.schedule td:last-child{color:#505873}
+.schedule .sheet-line:nth-child(even){background:var(--tint)}
+.schedule .stage-line{cursor:pointer}
+.schedule .stage-line:hover{background:#e8ecff}
+.schedule .stage-line:has([aria-expanded=true]){background:#dfe5fb}
+input,button{border-radius:2px}
+input:not([type=checkbox]){border-color:#aab4d2;color:#243f91;padding:5px;background:white}
+.schedule input,.schedule .amount-input{max-width:210px}
+.schedule input[type=number]{text-align:right}
+#sheetPrice{color:#243f91;font-weight:650;white-space:nowrap}
+input:focus-visible,button:focus-visible{outline:2px solid #3558ae;outline-offset:2px}
+button{background:#edf0ff;color:#273b79;border-color:#bac3e6}
+button:hover{background:#dfe5fb}
+.stage-toggle{border:0;background:none;padding:2px 0;text-align:left}
+.stage-toggle::before{content:"▸";display:inline-block;width:1em}
+.stage-toggle[aria-expanded=true]::before{content:"▾"}
+.stage-plan{padding:8px;color:#1d2340}
+.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}
+.plan-heading h3{margin:0}
+.once-rows+.plan-heading,.monthly-rows+.plan-heading{margin-top:12px}
+.stage-plan .row{background:white;border:1px solid var(--line);padding:8px;margin-top:5px}
+.stage-plan .monthly{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+.stage-plan .count{grid-column:1/-1}
+.metrics{gap:1px;background:var(--line);border:1px solid var(--line)}
+.metrics div{background:var(--tint);border-radius:0}
+.metrics strong{color:#273b79}
+@media(max-width:630px){
+  main{padding:14px 8px}
+  .schedule th,.schedule td{padding:5px 3px;font-size:12px;overflow-wrap:anywhere}
+  .schedule th:nth-child(1){width:23%}
+  .schedule th:nth-child(2){width:27%}
+  .schedule th:nth-child(3){width:28%}
+  .schedule input{font-size:12px;padding:4px 1px}
+  .stage-toggle{font-size:12px}
+  .stage-plan .monthly{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.amount-input{position:relative;display:block;min-width:0}
+.amount-input input[type=number]{display:block;text-align:right;appearance:textfield}
+.amount-input input::-webkit-inner-spin-button,.amount-input input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.amount-input input:not(:focus):has(+ .amount-display:not([hidden])){color:transparent}
+.amount-display{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 6px;color:#243f91;white-space:nowrap;pointer-events:none}
+.amount-display[hidden],.amount-input:focus-within .amount-display{display:none}
 </style>
 <main>
 <header><p>성남복정2 A1블록 · 본청약 신규 당첨자</p><h1>신혼희망타운 선납 계산기</h1></header>
+<div class="actions">
+<button id="savePlan" type="button">파일로 저장</button>
+<button id="loadPlan" type="button">파일 불러오기</button>
+<input id="planFile" type="file" accept=".json,application/json" hidden>
+<small id="planStatus" role="status"></small>
+</div>
+
 <section>
-<h2>분양대금과 할인 기준</h2>
+<h2>할인 및 모기지 기준</h2>
 <div class="grid">
-<label>총분양금액 (원)<input id="price" type="number" min="1" step="1" placeholder="예: 798310000"></label>
+<label>총 분양금액 (원)<span class="amount-input"><input aria-label="총 분양금액 (원)" id="price" type="number" min="1" step="1" placeholder="예: 798310000"><span class="amount-display" aria-hidden="true" hidden></span></span></label>
 <label>연 선납할인율 (%)<input id="rate" type="number" min="0" max="100" step="0.01" value="5"></label>
-<label>입주지정기간 개시일 (예정)<input id="move" type="date" value="2030-05-01"></label>
-<label>1차 중도금 약정일<input id="due1" type="date" value="2028-03-15"></label>
-<label>2차 중도금 약정일<input id="due2" type="date" value="2029-07-18"></label>
-<label>예정 모기지 금액 (원)<input id="loan" type="number" min="0" step="1" placeholder="빈칸이면 분양가의 30%"></label>
+<label>예정 모기지 금액 (원)<span class="amount-input"><input id="loan" type="number" min="0" step="1" placeholder="빈칸이면 분양가의 30%"><span class="amount-display" aria-hidden="true" hidden></span></span></label>
 </div>
 <p class="hint">계약금 10%, 중도금 1차·2차 각 10%, 잔금 70% 기준입니다. 입주일은 공고의 2030년 5월을 바탕으로 5월 1일을 임시 입력했습니다. 계약금과 중도금은 공고 금액표처럼 천 원 미만을 절사하고 남은 금액은 잔금에 반영합니다. 확장비와 옵션비는 별도입니다.</p>
 <label class="check"><input id="assume" type="checkbox"> 모기지 조기 실행 및 잔금 선납할인이 가능하다고 가정</label>
 <div id="loanDate" hidden><label>모기지 실행 예정일<input id="loanDay" type="date"></label><label class="check"><input id="syncBalanceStart" type="checkbox"> 잔금 월납 시작일과 동일</label></div>
-<p class="hint">체크를 끄면 모기지 금액은 입주 시 납부할 잔금에 남겨 둡니다. 공고상 선납할인에서 제외되는 주택도시기금 융자금 5,500만 원은 이 단지에서 수분양자가 받을 수 없다고 명시되어 있습니다.</p>
+<p class="hint">체크를 끄면 모기지 금액은 입주 시 납부할 잔금에 남겨 둡니다. 주택도시기금 융자금 5,500만 원은 잔금 선납할인 대상에서 제외합니다.</p>
 </section>
 <section>
 <h2>우리 자금</h2>
 <div class="grid">
 <label>보유 현금 기준일<input id="cashDate" type="date" value="2026-11-30"></label>
-<label>현재 보유 현금 (원)<input id="cash" type="number" min="0" step="1" placeholder="0원이라면 0 입력"></label>
-<label>남겨 둘 현금 (원)<input id="reserve" type="number" min="0" step="1" value="0"></label>
-<label>아직 낼 계약금 (원)<input id="contractCash" type="number" min="0" step="1" value="0"></label>
-<label>계약금 납부 예정일<input id="contractDate" type="date" value="2026-12-07"></label>
+<label>현재 보유 현금 (원)<span class="amount-input"><input id="cash" type="number" min="0" step="1" placeholder="0원이라면 0 입력"><span class="amount-display" aria-hidden="true" hidden></span></span></label>
+<label>남겨 둘 현금 (원)<span class="amount-input"><input id="reserve" type="number" min="0" step="1" value="0"><span class="amount-display" aria-hidden="true" hidden></span></span></label>
+<label>아직 낼 계약금 (원)<span class="amount-input"><input id="contractCash" type="number" min="0" step="1" value="0"><span class="amount-display" aria-hidden="true" hidden></span></span></label>
 </div>
 <p class="hint">매월 선납금은 별도 재원으로 납부하는 것으로 계산합니다. 월납은 회차 원금과 할인에 반영되며, 아래 보유 현금에서 차감하지 않습니다. 보유 현금에서 별도로 관리 중인 예금·적금 원금은 빼고 입력하세요. 잔금 모기지는 위의 모기지 입력값으로 반영됩니다. 아래에는 선납에 쓸 수 있는 별도 대출을 추가하세요.</p>
 <div id="funds"></div>
@@ -38,8 +102,17 @@
 <p class="hint">예·적금은 입력한 원금에 만기까지 단리로 이자를 붙이고 입력한 세율로 차감합니다. 적금은 매월 같은 금액이 납입된다고 가정합니다. 별도 대출 이자는 월 환산 참고값이며, 상환액과 적금 불입액은 자금표에 자동 차감하지 않습니다. 매월 여유자금에는 이런 지출을 뺀 금액을 입력하세요.</p>
 <div id="cashResult"></div>
 </section>
-<section><h2>회차별 선납 계획</h2><p class="hint">일시 납부액에는 실제 송금할 금액을, 매월 납부액에는 할인 전 원금을 입력하세요. 일시납 초과 송금액은 다음 회차 원금에 이월하는 것으로 가정하며, 이월분에 추가 할인은 적용하지 않습니다. 월납 종료일은 기본적으로 약정일이며, 월납과 일시납으로 원금을 모두 채우면 그 날짜로 앞당겨집니다. 다음 회차의 기본 시작일은 앞 회차 종료일의 다음 달 1일입니다.</p></section>
-<div id="plans"></div>
+<section class="payment-sheet" aria-labelledby="paymentTitle">
+<h2 id="paymentTitle">분양대금 및 선납 계획</h2>
+<div class="scroll"><table class="schedule">
+<thead><tr><th scope="col">구분</th><th scope="col">금액</th><th scope="col">약정일 / 예정일</th><th scope="col">비고</th></tr></thead>
+<tbody id="plans">
+<tr class="sheet-line"><th scope="row">총 분양금액</th><td><span id="sheetPrice" hidden></span></td><td>—</td><td>입력한 분양가</td></tr>
+<tr class="sheet-line"><th scope="row">계약금 (10%)</th><td id="sheetContract">—</td><td><input aria-label="계약금 납부 예정일" id="contractDate" type="date" value="2026-12-07"></td><td>납부 예정일</td></tr>
+</tbody>
+</table></div>
+<p class="hint">중도금과 잔금 행을 누르면 선납 입력이 펼쳐집니다. 매월 납부액은 할인 전 원금, 일시 납부액은 실제 송금액을 입력하세요. 월납 종료일은 약정일을 기준으로 자동 계산되며, 종료일 제한으로 앞당길 수 있습니다.</p>
+</section>
 <section aria-labelledby="summaryTitle">
 <h2 id="summaryTitle">예상 결과</h2>
 <div id="result" aria-live="polite"></div>
@@ -87,6 +160,14 @@ function firstOfNextMonth(date) {
   return Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + 1, 1);
 }
 
+function nextMonthlyStart(start, endLimit) {
+  const nextMonth = new Date(firstOfNextMonth(endLimit));
+  const year = nextMonth.getUTCFullYear();
+  const month = nextMonth.getUTCMonth();
+  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return Date.UTC(year, month, Math.min(new Date(start).getUTCDate(), lastDay));
+}
+
 function fundInflows(kind, amount, start, end, rate, tax) {
   if (kind === 'loan') return [{date:start, inflow:amount, label:'별도 대출 실행'}];
   if (kind === 'monthly') return monthlyDates(start,end,end)
@@ -101,37 +182,38 @@ function discountFor(principal, factor) {
   return Math.min(principal, Math.round(principal * factor));
 }
 
-function principalForTransfer(cash, remaining, factor) {
+function principalForTransfer(cash, remaining, factor, discountable) {
   let low = 0;
   let high = remaining;
   while (low < high) {
     const mid = low + Math.ceil((high-low)/2);
-    if (mid-discountFor(mid,factor)<=cash) low=mid;
+    if (mid-discountFor(Math.min(mid,discountable),factor)<=cash) low=mid;
     else high=mid-1;
   }
   return low;
 }
 
-function settled(events, principal, cutoff, rate) {
+function settled(events, principal, cutoff, rate, excluded = 0) {
   let remaining = principal;
   let end = cutoff;
   const rows = events.sort((a,b) => a.date-b.date || Number(a.kind==='일시납')-Number(b.kind==='일시납')).map(event => {
     const factor = event.kind==='이월' ? 0 : rate*annualFraction(event.date,cutoff);
     const transfer = event.kind==='일시납';
+    const discountable = Math.max(0, remaining - excluded);
     const applied = transfer && event.amount>0
-      ? principalForTransfer(event.amount,remaining,factor)
+      ? principalForTransfer(event.amount,remaining,factor,discountable)
       : Math.min(remaining,event.amount);
-    const discount = discountFor(applied,factor);
+    const discount = discountFor(Math.min(applied,discountable),factor);
     const carry = transfer || event.kind==='이월' ? event.amount-(applied-discount) : 0;
     const before = remaining;
     remaining -= applied;
     if (applied > 0 && remaining === 0) end = event.date;
-    return {...event, applied, discount, before, carry};
+    return {...event, applied, discount, before, discountable, carry};
   });
   return {rows, remaining, end, discount: rows.reduce((sum,row) => sum + row.discount,0)};
 }
 
-const amountField = caption => '<label>'+caption+'<input type="number" min="0" step="1" data-field="amount" placeholder="원"></label>';
+const amountField = caption => '<label>'+caption+'<span class="amount-input"><input type="number" min="0" step="1" data-field="amount" placeholder="원"><span class="amount-display" aria-hidden="true" hidden></span></span></label>';
 const dateField = (caption, field) => '<label>'+caption+'<input type="date" data-field="'+field+'"></label>';
 const fundNames = {loan:'별도 대출',deposit:'예금',saving:'적금',monthly:'매월 여유자금'};
 function fundRate(label, field, value) {
@@ -152,6 +234,7 @@ function addFund(kind) {
   box.querySelector('button').onclick = () => { box.remove(); render(); };
   get('funds').append(box);
   render();
+  return box;
 }
 get('fundButtons').addEventListener('click',event=>{
   if (event.target.dataset.kind) addFund(event.target.dataset.kind);
@@ -185,12 +268,35 @@ function addRow(panel, kind) {
   }
   panel.querySelector('.'+kind+'-rows').append(box);
   render();
+  return box;
 }
 
-const panels = stages.map(name => {
-  const panel = document.createElement('section');
-  panel.innerHTML = '<h2>'+name+'</h2><div class="hint principal"></div><h3>매월 선납</h3><div class="monthly-rows"></div><h3>일시 선납</h3><div class="once-rows"></div><div class="actions"><button type="button">+ 월납 추가</button><button type="button">+ 일시납 추가</button></div>';
-  get('plans').append(panel);
+const stageDates = ["<input aria-label=\"1차 중도금 약정일\" id=\"due1\" type=\"date\" value=\"2028-03-15\">", "<input aria-label=\"2차 중도금 약정일\" id=\"due2\" type=\"date\" value=\"2029-07-18\">", "<input aria-label=\"입주지정기간 개시일 (예정)\" id=\"move\" type=\"date\" value=\"2030-05-01\">"];
+const panels = stages.map((name, index) => {
+  const header = document.createElement('tr');
+  header.className = 'sheet-line stage-line';
+  const panelId = 'stage-plan-' + index;
+  header.innerHTML = '<th scope="row"><button type="button" class="stage-toggle" aria-expanded="false" aria-controls="'+panelId+'">'
+    +name+'</button></th><td class="principal">—</td><td>'+stageDates[index]+'</td>'
+    +'<td>'+(index === 2 ? '분양대금 − 계약금 및 중도금' : '분양대금의 10% 기준')+'</td>';
+
+  const detail = document.createElement('tr');
+  detail.id = panelId;
+  detail.hidden = true;
+  detail.innerHTML = '<td colspan="4"><div class="stage-plan">'
+    +'<div class="plan-heading"><h3>매월 선납</h3><button type="button">+ 월납 추가</button></div><div class="monthly-rows"></div>'
+    +'<div class="plan-heading"><h3>일시 선납</h3><button type="button">+ 일시납 추가</button></div><div class="once-rows"></div>'
+    +'</div></td>';
+  get('plans').append(header, detail);
+  const toggle = header.querySelector('.stage-toggle');
+  toggle.onclick = () => {
+    detail.hidden = !detail.hidden;
+    toggle.setAttribute('aria-expanded', String(!detail.hidden));
+  };
+  header.onclick = event => {
+    if (!event.target.closest('button, input')) toggle.click();
+  };
+  const panel = detail.querySelector('.stage-plan');
   const [month, once] = panel.querySelectorAll('button');
   month.onclick = () => addRow(panel, 'monthly');
   once.onclick = () => addRow(panel, 'once');
@@ -208,7 +314,18 @@ function syncMortgageDate() {
   return utc(loanDay.value);
 }
 
-function render() {
+function updateAmountDisplays() {
+  for (const input of document.querySelectorAll('.amount-input input')) {
+    const display = input.nextElementSibling;
+    const amount = input.valueAsNumber;
+    const canFormat = Number.isSafeInteger(amount) && amount >= 0;
+    display.hidden = !canFormat;
+    display.textContent = canFormat ? won(amount) : '';
+  }
+}
+
+function renderCalculation() {
+  updateAmountDisplays();
   const inflows = renderFundEstimates();
   const priceInput = get('price');
   const price = priceInput.valueAsNumber;
@@ -227,24 +344,39 @@ function render() {
   const missingPrice = priceInput.value === '' && !priceInput.validity.badInput;
   const validLoan = Number.isSafeInteger(loan) && loan >= 0 && loan <= balance;
   const usableAmounts = validPrice && validLoan;
+  const housingFund = 55_000_000;
+  const balanceSelfFunding = usableAmounts ? balance - loan : 0;
+  const excludedSelfFunding = Math.min(housingFund, balanceSelfFunding);
+  const discountableMortgage = usableAmounts ? Math.min(loan, Math.max(0, balance - housingFund)) : 0;
+  const sheetPrice = get('sheetPrice');
+  sheetPrice.hidden = !validPrice;
+  sheetPrice.textContent = validPrice ? won(price) : '';
+  get('sheetContract').textContent = validPrice ? won(contract) : '—';
   let defaultStart = utc('2027-01-01');
   let carried = [];
   const reports = panels.map((panel,i) => {
     const cutoff = cutoffs[i];
-    panel.querySelector('.principal').textContent = validPrice ? '약정 원금 ' + won(principals[i]) : '';
+    panel.closest('tr').previousElementSibling.querySelector('.principal').textContent = validPrice ? won(principals[i]) : '—';
     const events = [...carried];
     const monthlyRows = [];
+    let nextStart = defaultStart;
     for (const row of panel.querySelectorAll('.row')) {
       const input = name => row.querySelector('[data-field="'+name+'"]');
       const monthly = row.classList.contains('monthly');
       const startInput = input('start');
       if (monthly && !startInput.dataset.manual) {
-        startInput.value = Number.isFinite(defaultStart) ? iso(defaultStart) : '';
+        startInput.value = Number.isFinite(nextStart) ? iso(nextStart) : '';
       }
       const start = utc(startInput.value);
       const amountInput = input('amount');
       const amount = amountInput.valueAsNumber;
-      const limit = monthly && input('limit').value ? utc(input('limit').value) : cutoff;
+      const endLimit = monthly ? utc(input('limit').value) : NaN;
+      const limit = Number.isFinite(endLimit) ? endLimit : cutoff;
+      if (monthly) {
+        nextStart = Number.isFinite(start) && Number.isFinite(endLimit) && endLimit >= start
+          ? nextMonthlyStart(start, endLimit)
+          : defaultStart;
+      }
       if (monthly) monthlyRows.push({row,limit,hasMonthlyAmount:amountInput.value !== '',endInput:input('end')});
       if (!amountInput.value && (monthly || !startInput.value)) continue;
       const dates = monthly && Number.isFinite(start)
@@ -256,8 +388,8 @@ function render() {
       }
       events.push(...dates.map(date => ({date,amount:amountInput.value?amount:0,kind:monthly?'월납':'일시납',row})));
     }
-    const principal = usableAmounts ? principals[i]-(i===2?loan:0) : 0;
-    const report = settled(events,principal,cutoff,rate>=0 && rate<=1?rate:0);
+    const principal = usableAmounts ? (i === 2 ? balanceSelfFunding : principals[i]) : 0;
+    const report = settled(events,principal,cutoff,rate>=0 && rate<=1?rate:0,i===2?excludedSelfFunding:0);
     carried = report.rows.filter(row=>row.carry>0).map(row=>({
       date:row.date,amount:row.carry,kind:'이월'
     }));
@@ -301,8 +433,8 @@ function render() {
   const eligible = enabled && Number.isFinite(loanDay) && loanDay < cutoffs[2];
   if (enabled && !eligible) warnings.add('모기지 할인 계산에는 입주지정기간 개시일 이전 실행 예정일이 필요합니다.');
   let mortgageDiscount = 0;
-  if (eligible && loan > 0) {
-    const mortgage = settled([{date:loanDay,amount:loan,kind:'모기지'}],loan,cutoffs[2],rate);
+  if (eligible && discountableMortgage > 0) {
+    const mortgage = settled([{date:loanDay,amount:discountableMortgage,kind:'모기지'}],discountableMortgage,cutoffs[2],rate);
     reports[2].rows.push(...mortgage.rows);
     reports[2].discount += mortgage.discount;
     mortgageDiscount = mortgage.discount;
@@ -316,7 +448,7 @@ function render() {
   const tableRows = reports.map((report,i) => {
     const rows = report.rows;
     const applied = rows.reduce((sum,row) => sum + row.applied,0);
-    return '<tr><td>'+stages[i]+'</td><td>'+won(applied)+'</td><td>'+won(report.discount)+'</td><td>'+won(applied-report.discount)+'</td><td>'+won(report.remaining+(i===2&&!eligible?loan:0))+'</td></tr>';
+    return '<tr><td>'+stages[i]+'</td><td>'+won(applied)+'</td><td>'+won(report.discount)+'</td><td>'+won(applied-report.discount)+'</td><td>'+won(report.remaining)+'</td></tr>';
   }).join('');
   const details = reports.flatMap((report,i) => report.rows.filter(row=>row.amount>0).sort((a,b)=>a.date-b.date).map(row =>
     '<tr><td>'+stages[i]+' · '+row.kind+'</td><td>'+iso(row.date)+'</td><td>'+won(row.amount)+'</td><td>'+won(row.applied)+'</td><td>'+((cutoffs[i]-row.date)/day)+'</td><td>'+won(row.discount)+'</td></tr>'
@@ -325,7 +457,7 @@ function render() {
     +'<p class="hint">계약금 '+won(contract)+' · 예정 모기지 '+won(loan)+' · 잔금 중 남은 자기자금 '+won(reports[2].remaining)+'</p>'
     +[...warnings].map(warning=>'<p class="warn">'+warning+'</p>').join('')
     +'<div class="scroll"><table><thead><tr><th>회차</th><th>납부 반영 원금</th><th>할인액</th><th>회차 반영액 (할인 후)</th><th>미납 원금</th></tr></thead><tbody>'+tableRows+'</tbody></table></div>'
-    +'<p class="hint">회차 반영액에는 앞 회차에서 넘어온 이월액도 포함됩니다.</p>'
+    +'<p class="hint">회차 반영액에는 앞 회차에서 넘어온 이월액도 포함됩니다. 잔금 미납 원금은 예정 모기지를 차감한 후 필요한 자기자금입니다.</p>'
     +'<details><summary>날짜별 계산 내역</summary>'+(details?'<div class="scroll"><table><thead><tr><th>구분</th><th>선납일</th><th>입력액</th><th>반영 원금</th><th>선납 일수</th><th>할인액</th></tr></thead><tbody>'+details+'</tbody></table></div>':'<p class="hint">등록된 선납 일정이 없습니다.</p>')+'</details>';
 }
 const validAmount = value => Number.isSafeInteger(value) && value >= 0;
@@ -413,7 +545,7 @@ function renderCash(reports, cutoffs, inflows, rate) {
       }
       const available = Math.max(0,opening + receipts - payments - reserve);
       const factor = rate * annualFraction(row.date, cutoffs[index]);
-      const payoffCash = row.before - discountFor(row.before, factor);
+      const payoffCash = row.before - discountFor(row.discountable, factor);
       const limit = Math.min(available, payoffCash);
       const amountInput = row.row.querySelector('[data-field=amount]');
       amountInput.max = limit;
@@ -444,7 +576,177 @@ function renderCash(reports, cutoffs, inflows, rate) {
     +rows+'</tbody></table></div></details>';
 }
 
-document.addEventListener('input',render);
-panels.forEach(panel => {addRow(panel,'monthly');addRow(panel,'once');});
+const planKey = 'prepayment-calculator-savemod:v1';
+const stageKeys = ['installment1', 'installment2', 'balance'];
+const groups = {
+  purchase: {price:'won', rate:'percent', due1:'date', due2:'date', move:'date'},
+  mortgage: {loan:'won', assume:'bool', loanDay:'date', syncBalanceStart:'bool'},
+  cash: {cash:'won', cashDate:'date', reserve:'won', contractCash:'won', contractDate:'date'}
+};
+const fundFields = {amount:'won', start:'date', end:'date', rate:'percent', tax:'percent'};
+const monthlyFields = {amount:'won', limit:'date'};
+const onceFields = {amount:'won', start:'date'};
+const status = get('planStatus');
+let restoring = true;
+let manualLoanDay = get('loanDay').value;
+
+function readFields(fields, inputFor) {
+  return Object.fromEntries(Object.entries(fields).map(([name, type]) => {
+    const input = inputFor(name);
+    return [name, type === 'bool' ? input.checked : !input?.value ? null
+      : type === 'date' ? input.value : input.valueAsNumber];
+  }));
+}
+function writeFields(record, fields, inputFor) {
+  for (const [name, type] of Object.entries(fields)) {
+    const input = inputFor(name);
+    if (!input) continue;
+    if (type === 'bool') input.checked = record[name];
+    else input.value = record[name] === null ? '' : String(record[name]);
+  }
+}
+const rowInput = row => name => row.querySelector('[data-field="' + name + '"]');
+const rowGroup = (panel, kind) => panel.querySelector('.' + kind + '-rows');
+
+function capturePlan() {
+  const settings = Object.fromEntries(Object.entries(groups).map(([name, fields]) => [name, readFields(fields, get)]));
+  settings.mortgage.loanDay = manualLoanDay || null;
+  const funds = [...get('funds').children].map(row => ({kind:row.dataset.kind, ...readFields(fundFields, rowInput(row))}));
+  const prepayments = Object.fromEntries(panels.map((panel, index) => [
+    stageKeys[index], {
+      monthly: [...rowGroup(panel, 'monthly').children].map(row => {
+        const input = rowInput(row);
+        const start = input('start');
+        return {...readFields(monthlyFields, input),
+          start: start.dataset.manual && start.value ? {mode:'manual', date:start.value} : {mode:'auto'}};
+      }),
+      once: [...rowGroup(panel, 'once').children].map(row => readFields(onceFields, rowInput(row)))
+    }
+  ]));
+  return {version:1, savedAt:new Date().toISOString(), ...settings, funds, prepayments};
+}
+
+function validDate(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    && Number.isFinite(utc(value)) && iso(utc(value)) === value;
+}
+function validFields(record, fields) {
+  const checks = {won:Number.isSafeInteger, percent:Number.isFinite, date:validDate, bool:value => typeof value === 'boolean'};
+  return record && Object.entries(fields).every(([name, type]) =>
+    (type !== 'bool' && record[name] === null) || checks[type](record[name]));
+}
+function validPlan(plan) {
+  return plan?.version === 1 && typeof plan.savedAt === 'string' && Number.isFinite(Date.parse(plan.savedAt))
+    && Object.entries(groups).every(([name, fields]) => validFields(plan[name], fields))
+    && Array.isArray(plan.funds)
+    && plan.funds.every(row => validFields(row, fundFields) && Object.prototype.hasOwnProperty.call(fundNames, row.kind) && typeof row.kind === 'string')
+    && stageKeys.every(key => {
+      const stage = plan.prepayments?.[key];
+      return stage && Array.isArray(stage.monthly) && Array.isArray(stage.once)
+        && stage.monthly.every(row => validFields(row, monthlyFields)
+          && (row.start?.mode === 'auto' || (row.start?.mode === 'manual' && validDate(row.start.date))))
+        && stage.once.every(row => validFields(row, onceFields));
+    });
+}
+function restorePlan(plan) {
+  restoring = true;
+  try {
+    for (const [name, fields] of Object.entries(groups)) writeFields(plan[name], fields, get);
+    manualLoanDay = plan.mortgage.loanDay ?? '';
+    get('funds').replaceChildren();
+    for (const fund of plan.funds) writeFields(fund, fundFields, rowInput(addFund(fund.kind)));
+    panels.forEach((panel, index) => {
+      const stage = plan.prepayments[stageKeys[index]];
+      rowGroup(panel, 'monthly').replaceChildren();
+      rowGroup(panel, 'once').replaceChildren();
+      for (const entry of stage.monthly) {
+        const input = rowInput(addRow(panel, 'monthly'));
+        writeFields(entry, monthlyFields, input);
+        if (entry.start.mode === 'manual') {
+          input('start').value = entry.start.date;
+          input('start').dataset.manual = 'yes';
+        }
+      }
+      for (const entry of stage.once) writeFields(entry, onceFields, rowInput(addRow(panel, 'once')));
+    });
+  } finally {
+    restoring = false;
+  }
+}
+function autoSave() {
+  try {
+    const plan = capturePlan();
+    if (!validPlan(plan)) throw new Error('Invalid plan');
+    localStorage.setItem(planKey, JSON.stringify(plan));
+    status.textContent = '이 브라우저에 자동 저장됨';
+    return true;
+  } catch {
+    status.textContent = '자동 저장할 수 없습니다. 입력값과 브라우저 저장 설정을 확인해 주세요.';
+    return false;
+  }
+}
+function render() {
+  if (restoring) return;
+  renderCalculation();
+  autoSave();
+}
+
+get('savePlan').addEventListener('click', () => {
+  const plan = capturePlan();
+  if (!validPlan(plan)) {
+    status.textContent = '저장할 수 없는 입력값이 있습니다.';
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(plan, null, 2)], {type:'application/json'}));
+  const link = document.createElement('a');
+  const date = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date());
+  link.href = url;
+  link.download = '선납계획-' + date + '.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+get('loadPlan').addEventListener('click', () => get('planFile').click());
+get('planFile').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    const plan = JSON.parse(await file.text());
+    if (!validPlan(plan)) throw new Error('Invalid plan');
+    restorePlan(plan);
+    renderCalculation();
+    status.textContent = autoSave() ? '파일을 불러와 자동 저장했습니다.' : '파일을 불러왔습니다. 자동 저장에는 실패했습니다.';
+  } catch {
+    status.textContent = '지원하는 선납계획 JSON 파일을 선택해 주세요.';
+  }
+});
+document.addEventListener('input', event => {
+  if (event.target.id === 'planFile') return;
+  if (event.target.id === 'loanDay') manualLoanDay = event.target.value;
+  if (event.target.id === 'syncBalanceStart' && !event.target.checked) get('loanDay').value = manualLoanDay;
+  render();
+});
+
+let initialPlan;
+try {
+  const saved = localStorage.getItem(planKey);
+  if (saved) {
+    const plan = JSON.parse(saved);
+    if (validPlan(plan)) initialPlan = plan;
+    else status.textContent = '자동 저장된 계획의 형식을 확인할 수 없습니다.';
+  }
+} catch {
+  status.textContent = '이 브라우저의 자동 저장 데이터를 읽을 수 없습니다.';
+}
+if (initialPlan) {
+  restorePlan(initialPlan);
+  status.textContent = '자동 저장된 계획을 불러왔습니다.';
+} else {
+  panels.forEach(panel => {addRow(panel,'monthly');addRow(panel,'once');});
+  restoring = false;
+}
+renderCalculation();
 </script>
 </html>
